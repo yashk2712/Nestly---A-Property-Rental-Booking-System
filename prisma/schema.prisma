@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int        @id @default(autoincrement())
+  firstName   String
+  lastName    String
+  email       String     @unique
+  password    String
+  role String @default("GUEST")
+  phoneNumber String?
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  bookings    Booking[]
+  favorites   Favorite[]
+  properties  Property[]
+}
+
+model Property {
+  id            Int        @id @default(autoincrement())
+  ownerId       Int
+  title         String
+  description   String
+  pricePerNight Int
+  bedrooms      Int
+  bathrooms     Int
+  maxGuests     Int
+  propertyType  String
+  street        String
+  city          String
+  state         String
+  country       String
+  zipCode       String
+  amenities     String?
+  image         String?
+  
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  bookings      Booking[]
+  favorites     Favorite[]
+  owner         User       @relation(fields: [ownerId], references: [id])
+}
+
+model Booking {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  propertyId     Int
+  checkIn        DateTime
+  checkOut       DateTime
+  numberOfGuests Int
+  totalPrice     Int
+  bookingStatus  String
+  paymentStatus  String
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  property       Property @relation(fields: [propertyId], references: [id])
+  user           User     @relation(fields: [userId], references: [id])
+  payments       Payment?
+  reviews        Review[]
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  bookingId Int   @unique
+  rating    Int
+  comment   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+}
+
+model Payment {
+  id            Int      @id @default(autoincrement())
+  bookingId     Int      @unique
+  amount        Int
+  paymentStatus String
+  paymentDate   DateTime
+  paymentMethod String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  booking       Booking  @relation(fields: [bookingId], references: [id])
+}
+
+model Favorite {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  propertyId Int
+  
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  property   Property @relation(fields: [propertyId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, propertyId])
+}

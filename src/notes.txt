@@ -1,0 +1,9 @@
+Controller
+✅ Sends success responses.
+
+Service
+✅ Throws business errors using AppError.
+
+Global Error Handler
+✅ Sends all error responses.
+Each layer has one responsibility.
