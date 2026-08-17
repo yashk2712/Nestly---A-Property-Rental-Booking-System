@@ -87,7 +87,7 @@ JSON Response
 ## Core Features
 
 - **Property Management**: CRUD operations with image uploads (JPG/PNG/WebP, 5MB limit)
-- **Booking System**: Reservation management with payment tracking and date validation
+- **Booking System**: Reservation with booking-clashes management and date validation
 - **Reviews & Ratings**: Guest feedback linked to bookings (one review per booking)
 - **Favorites**: Bookmark properties with unique user-property constraint
 - **User Roles**: GUEST, HOST, ADMIN with granular access control
