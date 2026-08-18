@@ -15,6 +15,10 @@
 **[Quick Start](#quick-start)** · **[API Docs](#api-overview)** · **[Architecture](#architecture)** · **[Security](#security)**
 
 ---
+## Live API: https://nestly-property-rental-booking-system.onrender.com/
+## Swagger Docs: https://nestly-property-rental-booking-system.onrender.com/api-docs/
+
+---
 ## Why Nestly?
 
 Nestly demonstrates practical backend engineering across the full stack: **layered architecture** with clear separation of concerns, **JWT authentication** with role-based access control, **PostgreSQL relational modeling** with Prisma, **Redis caching** and rate limiting, **Zod input validation**, **centralized error handling**, **Swagger API documentation**, **automated testing**, and **Docker containerization**. Each feature is implemented and grounded in actual code, not theory.
@@ -53,7 +57,7 @@ This project demonstrates solid backend engineering practices across multiple do
 | Input Validation | ✅ Complete |
 | Docker Compose | ✅ Complete |
 | Unit Tests | ✅ Complete |
-| AWS Deployment | 🚧 In progress |
+| Deployment | ✅ Complete  |
 
 
 ## Architecture
@@ -174,8 +178,6 @@ Redis is used for two critical purposes:
 
 ---
 
-## Docker & Deployment
-
 ### Services
 - **PostgreSQL 16**: Database with persistent volume
 - **Redis 7**: Cache and rate limiter
@@ -193,11 +195,6 @@ docker compose up --build
 - Redis: `localhost:6379`
 
 **Build Process**: Dockerfile generates Prisma client, applies migrations, and starts the server.
-
-### Deployment Status
-✅ **Containerized**: Docker + Docker Compose fully configured  
-🚧 **AWS**: Deployment in progress 
-
 --
 
 ## Tech Stack
@@ -635,9 +632,9 @@ describe("Feature", () => {
 - ✅ **REST API**: Fully functional and tested
 - ✅ **Docker Compose**: Complete with PostgreSQL, Redis, and API services
 - ✅ **Development Environment**: Ready for local deployment
-- 🚧 **AWS Deployment**: In progress
+- 🚧 **Render Deployment**: Successfully completed
 
-The application is containerized and structured for deployment to AWS or similar cloud platforms.
+The application is containerized and structured for deployment to Render or similar cloud platforms.
 
 ## Future Improvements
 

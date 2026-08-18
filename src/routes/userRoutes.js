@@ -15,6 +15,8 @@ router.get("/:id",authenticate,authorizeRoles("ADMIN"),userController.getUserByI
  *   post:
  *     summary: Register a new user
  *     security: []
+ *     tags:
+ *     - Users
  */
 router.post("/register",validate(createUserSchema),userController.createUser);
 router.patch("/:id",authenticate,authorizeRoles("HOST","GUEST","ADMIN"),validate(updateUserSchema),userController.updateUserById);
