@@ -45,21 +45,6 @@ This project demonstrates solid backend engineering practices across multiple do
 
 ---
 
-## Project Status
-
-| Component | Status |
-|-----------|--------|
-| REST API | ✅ Complete |
-| Authentication & RBAC | ✅ Complete |
-| Database & Migrations | ✅ Complete |
-| Redis Caching | ✅ Complete |
-| Rate Limiting | ✅ Complete |
-| Input Validation | ✅ Complete |
-| Docker Compose | ✅ Complete |
-| Unit Tests | ✅ Complete |
-| Deployment | ✅ Complete  |
-
-
 ## Architecture
 
 **Request Flow**: Routes → Middleware (Auth/Validation/Rate Limit) → Controllers → Services → Database/Cache
@@ -148,19 +133,6 @@ Redis is used for two critical purposes:
 
 2. **Rate Limiting**: Tracks request count per IP address (100 requests/60 seconds). Prevents abuse and API misuse without requiring external services.
 
-### Implementation
-
-- **Properties Caching**: All properties are cached for 5 minutes after initial database fetch
-- **Cache Invalidation**: Cache is cleared on property create, update, or delete
-- **Rate Limiter**: Redis tracks request count per IP address (60-second window)
-
-### Configuration
-
-```javascript
-// Cache key: "properties"
-// TTL: 300 seconds (5 minutes)
-// Rate limit: 100 requests per IP per 60 seconds
-```
 ---
 
 ## API Overview
@@ -223,64 +195,22 @@ Nestly/
 │   ├── app.js                      # Express app setup, middleware configuration
 │   ├── server.js                   # Server entry point, Redis connection
 │   ├── config/
-│   │   └── prismaClient.js         # Prisma client initialization
 │   ├── routes/                     # Route definitions
-│   │   ├── authRoutes.js
-│   │   ├── userRoutes.js
-│   │   ├── propertyRoutes.js
-│   │   ├── bookingRoutes.js
-│   │   ├── reviewRoutes.js
-│   │   └── favoriteRoutes.js
 │   ├── controllers/                # Request handlers
-│   │   ├── authController.js
-│   │   ├── userController.js
-│   │   ├── propertyController.js
-│   │   ├── bookingController.js
-│   │   ├── reviewController.js
-│   │   └── favoriteController.js
 │   ├── services/                   # Business logic layer
-│   │   ├── authService.js
-│   │   ├── userService.js
-│   │   ├── propertyService.js
-│   │   ├── bookingService.js
-│   │   ├── reviewService.js
-│   │   └── favoriteService.js
 │   ├── middlewares/                # Express middlewares
-│   │   ├── authMiddleware.js       # JWT verification
-│   │   ├── authorization.js        # Role-based access control
-│   │   ├── validationMiddleware.js # Zod schema validation
-│   │   ├── rateLimiter.js          # Redis-backed rate limiting
-│   │   └── uploadMiddleware.js     # Multer file upload configuration
 │   ├── validations/                # Zod validation schemas
-│   │   ├── userValidation.js
-│   │   ├── propertyValidation.js
-│   │   ├── bookingValidation.js
-│   │   ├── reviewValidation.js
-│   │   └── favoriteValidation.js
 │   ├── errors/                     # Error handling
-│   │   ├── AppError.js             # Custom error class
-│   │   └── errorHandler.js         # Global error middleware
 │   ├── utils/
-│   │   ├── asyncHandler.js         # Async error wrapper for controllers
-│   │   ├── redis.js                # Redis client initialization
-│   │   ├── mailer.js               # Email service setup
-│   │   └── swagger.js              # Swagger configuration
 │   └── generated/
-│       └── prisma/                 # Auto-generated Prisma types
 ├── prisma/
-│   ├── schema.prisma               # Database schema
-│   └── migrations/                 # Database migrations
 ├── tests/                          # Jest unit tests
 ├── uploads/properties/             # Uploaded property images
 ├── docker-compose.yml              # Multi-container orchestration
 ├── Dockerfile                      # Container image definition
 └── package.json                    # Dependencies and scripts
 ```
-
-### Data Flow
-
-**Request → Middleware (Auth/Validation/Rate Limit) → Controller → Service → Database/Cache → Response**
-
+Nestly follows a layered architecture, separating routing, request handling, business logic, validation, middleware, error handling, and data access.
 ---
 
 ## Authentication & Authorization
@@ -505,27 +435,6 @@ REDIS_HOST=localhost
 REDIS_PORT=6379
 ```
 
-### Variable Details
-
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `DATABASE_URL` | PostgreSQL connection string | `postgresql://user:pass@host:port/db` |
-| `PORT` | Server port | `3000` |
-| `JWT_SECRET` | Secret key for signing JWTs | Must be strong and unique |
-| `EMAIL_USER` | Gmail address for sending emails | `your-email@gmail.com` |
-| `EMAIL_PASS` | Gmail app-specific password | See Gmail Account Security settings |
-| `REDIS_HOST` | Redis server hostname | `localhost` or service name |
-| `REDIS_PORT` | Redis server port | `6379` |
-
-### Important Security Notes
-
-⚠️ **Never commit `.env` file to version control.** The `.gitignore` file already excludes it.
-
-To use Gmail for email notifications:
-1. Enable 2-factor authentication on your Gmail account
-2. Generate an app-specific password
-3. Use the app password in `EMAIL_PASS` (not your Gmail password)
-
 ## Local Development Setup
 
 ### Prerequisites
@@ -575,81 +484,16 @@ npm test                     # Run Jest unit tests
 npm run db:deploy            # Apply Prisma migrations
 ```
 
-### Database Migrations
-
-View all migrations:
-
-```bash
-ls prisma/migrations/
-```
-
-Create a new migration after schema changes:
-
-```bash
-npx prisma migrate dev --name description_of_change
-```
-
-## Testing
-
-### Test Coverage
-
-Unit tests are included for:
-
-- **Authentication** (`tests/auth.test.js`) - Login flow, JWT verification, invalid credentials
-- **Bookings** (`tests/booking.test.js`) - Booking creation and validation
-- **Emails** (`tests/email.test.js`) - Welcome email generation
-- **Favorites** (`tests/favorite.test.js`) - Favorite CRUD operations
-- **Properties** (`tests/property.test.js`) - Property management
-- **Rate Limiting** (`tests/rateLimiter.test.js`) - Rate limit enforcement
-- **Reviews** (`tests/review.test.js`) - Review creation and management
-
-### Run Tests
-
-```bash
-npm test                     # Run all tests
-npm test -- --coverage       # Generate coverage report
-npm test -- <test-file>      # Run specific test file
-```
-
-### Testing Pattern
-
-Tests use Jest with mocked dependencies:
-
-```javascript
-jest.mock("../src/config/prismaClient");
-jest.mock("bcrypt");
-jest.mock("jsonwebtoken");
-
-describe("Feature", () => {
-  test("should handle success case", async () => {
-    // Test implementation
-  });
-});
-```
-
-## Deployment Status
-
-- ✅ **REST API**: Fully functional and tested
-- ✅ **Docker Compose**: Complete with PostgreSQL, Redis, and API services
-- ✅ **Development Environment**: Ready for local deployment
-- 🚧 **Render Deployment**: Successfully completed
-
-The application is containerized and structured for deployment to Render or similar cloud platforms.
+---
 
 ## Future Improvements
 
-- [ ] **AWS S3 Integration**: Move property image storage to S3
 - [ ] **Email Queue**: Implement background job queue for email sending (Bull, RabbitMQ)
 - [ ] **Advanced Search**: Elasticsearch integration for property search
 - [ ] **Notification System**: Real-time notifications (Socket.io)
 - [ ] **Payment Integration**: Stripe/Razorpay webhook handling
-- [ ] **API Versioning**: Implement v1, v2 endpoint versioning
-- [ ] **Database Optimization**: Add strategic indexes for heavy queries
-- [ ] **Monitoring**: Integrate Application Performance Monitoring (New Relic, DataDog)
-- [ ] **GraphQL**: Add GraphQL endpoint alongside REST API
-- [ ] **Documentation**: OpenAPI schema export for SDK generation
-- [ ] **Load Testing**: Performance benchmarking and optimization
-- [ ] **Request Logging**: Centralized logging system (Winston, ELK)
+- [ ] **Monitoring & Observability**: Integrate Application Performance Monitoring (New Relic, DataDog)
+
 
 ## Author
 
@@ -662,11 +506,3 @@ The application is containerized and structured for deployment to Render or simi
 ISC
 
 ---
-
-## Project Metadata
-
-- **Name**: Nestly
-- **Version**: 1.0.0
-- **Repository**: GitHub
-- **Type**: CommonJS (Node.js backend)
-- **Main Entry**: `src/server.js`
